@@ -1,2 +1,12 @@
 # printer-script
-Le travail de Romain ! Script qui lis les paramètre des imprimantes et qui les affiches en console. 
+
+*Le travail de Romain !* 
+
+Le script doit :
+    - Les logs
+    - Verifier le nom de l'imprimante
+    - Veriere si les parametre non nécessaire son activé (si oui l'est afficher )
+    - Paremetre réseau 
+
+Le script doit retourner les protocol actif et non actif demander 
+
