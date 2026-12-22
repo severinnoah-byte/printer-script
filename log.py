@@ -1,4 +1,5 @@
 import getpass
+import time
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -19,7 +20,6 @@ class ImprimanteConnexion:
         print(f"\nConnexion à l'imprimante {self.ip_address} via Selenium...")
 
         options = Options()
-        # options.add_argument("--headless")
         options.add_argument("--disable-gpu")
         options.add_argument("--no-sandbox")
         options.add_argument("--ignore-certificate-errors")
@@ -31,10 +31,8 @@ class ImprimanteConnexion:
             driver.set_page_load_timeout(20)
             wait = WebDriverWait(driver, 15)
 
-            # 1. Page de connexion
+            # 1. Connexion
             driver.get(self.url_base)
-
-            # 2. Remplissage et validation
             champ_user = wait.until(EC.presence_of_element_located((By.ID, "username")))
             champ_pass = driver.find_element(By.ID, "password")
 
@@ -48,10 +46,9 @@ class ImprimanteConnexion:
             )
             bouton_valider.click()
 
-            # Attendre que la session soit active
             wait.until(lambda d: "#/login" not in d.current_url)
 
-            # 3. Navigation SPA vers la page protégée
+            # 2. Navigation SPA vers la page protégée
             chemin_propre = chemin_page.lstrip("/")
             if chemin_propre.startswith("#/"):
                 chemin_hash = chemin_propre
@@ -60,12 +57,14 @@ class ImprimanteConnexion:
             else:
                 chemin_hash = f"#/{chemin_propre}"
 
-            url_cible = f"{self.url_base}/{chemin_hash}"
-            print(f"Navigation vers la page protégée : {url_cible}")
+            print(f"Navigation vers la page protégée : {self.url_base}/{chemin_hash}")
             driver.execute_script("window.location.hash = arguments[0];", chemin_hash)
 
             wait.until(lambda d: "#/login" not in d.current_url)
             wait.until(EC.presence_of_element_located((By.TAG_NAME, "ul")))
+            time.sleep(2)
+
+            driver.switch_to.default_content()
             return driver.page_source
 
         except Exception as e:
