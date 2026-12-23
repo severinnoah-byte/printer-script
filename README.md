@@ -28,6 +28,6 @@ Le script doit retourner les protocoles actifs et non actifs demandés.
 4. Une fenêtre Chrome va s'ouvrir : ne panique pas, tout est normal (du moins, je l'espère). Si tu as saisi le bon mot de passe, le script devrait se connecter à TopAccess et afficher dans la console tous les paramètres demandés (protocole Bonjour, LLMNR, IPv6) ainsi que d'autres paramètres secondaires, comme convenu.
 ![Image 4, Résultat](img/Img-4.png)
 
-> **Dans une future mise à jour**<br>
+> **Dans une future mise à jour**
 > 1. Rajouter les infos réseau qu'il me manque
 > 2. Mettre en place une interface graphique 
