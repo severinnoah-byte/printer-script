@@ -78,7 +78,7 @@ class ImprimanteScraper:
             print("Nom de l'imprimante introuvable dans le HTML.")
 
         etats = {True: "activé", False: "désactivé", None: "introuvable"}
-        for name in ("ARP_ID", "BONJOR_ID", "BONJOR_ID_IPV6", "LLMR_ID"):
+        for name in ("BONJOR_ID", "BONJOR_ID_IPV6", "LLMR_ID", "ARP_ID", "SNMP_IPV4_ID", "SNMP_IPV6_ID", "SMB_ID", "AIRPRINT_ID", "AIRPRINT_ID_IPV6", "NEIGHBORDISCOVERY_LL_ID", "SLP_ID", "WEB_SERVICE_IPV4_ID", "WEB_SERVICE_IPV6_ID"):
             libelle = self.recuperer_libelle(name)
             filaire, sans_fil = self.recuperer_cases(name, f"{name}_WIRELESS").values()
             print(f"{libelle} : Filaire : {etats[filaire]} | Sans Fil : {etats[sans_fil]}")
