@@ -10,7 +10,8 @@ if __name__ == "__main__":
     print("DEBUG html_recupere is None ? :", html_recupere is None)
     if html_recupere is not None:
         print("DEBUG longueur HTML :", len(html_recupere))
-        scraper = ImprimanteScraper(html_recupere)
+        scraper = ImprimanteScraper(html_recupere, connexion.driver)
         scraper.analyser_donnees()
+
     else:
         print("Impossible de récupérer le contenu de la page.")

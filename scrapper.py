@@ -1,11 +1,13 @@
 import re
 from bs4 import BeautifulSoup
+from selenium.webdriver.common.by import By
 
 
 class ImprimanteScraper:
-    def __init__(self, html_content):
+    def __init__(self, html_content, driver=None):
         self.html_content = html_content
         self.soup = BeautifulSoup(html_content, "html.parser")
+        self.driver = driver
 
     @staticmethod
     def _nettoyer(texte):
@@ -53,11 +55,32 @@ class ImprimanteScraper:
 
         return None
 
+    def recuperer_cases(self, *noms):
+        resultats = {}
+        for nom in noms:
+            cases = self.driver.find_elements(By.NAME, nom) if self.driver else []
+            resultats[nom] = cases[0].is_selected() if cases else None
+        return resultats
+
+    def recuperer_libelle(self, name):
+        xpath = f"//input[@name='{name}']/ancestor::tr[1]/td[last()]"
+        cellules = self.driver.find_elements(By.XPATH, xpath)
+        if not cellules:
+            return name  # introuvable : on garde le name
+        return self._nettoyer(cellules[0].get_attribute("textContent"))
+
     def analyser_donnees(self):
         print("\n--- Analyse des données de la page ---")
         nom = self.recuperer_nom()
         if nom:
-            print(f"✅ Nom de l'imprimante : {nom}")
+            print(f"Nom de l'imprimante : {nom}")
         else:
-            print("❌ Nom de l'imprimante introuvable dans le HTML.")
+            print("Nom de l'imprimante introuvable dans le HTML.")
+
+        etats = {True: "activé", False: "désactivé", None: "introuvable"}
+        for name in ("ARP_ID", "BONJOR_ID", "BONJOR_ID_IPV6", "LLMR_ID"):
+            libelle = self.recuperer_libelle(name)
+            filaire, sans_fil = self.recuperer_cases(name, f"{name}_WIRELESS").values()
+            print(f"{libelle} : Filaire : {etats[filaire]} | Sans Fil : {etats[sans_fil]}")
+
         return nom

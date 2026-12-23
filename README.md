@@ -10,3 +10,5 @@ Le script doit :
 
 Le script doit retourner les protocol actif et non actif demander 
 
+ATTENION 
+Probleme si un page top acces est ouverte le script risque de disfonctionner 

@@ -11,6 +11,7 @@ class ImprimanteConnexion:
     def __init__(self, ip_address):
         self.ip_address = ip_address
         self.url_base = f"http://{ip_address}"
+        self.driver = None
 
         print("\n--- Authentification TopAccess ---")
         self.username = input("Entrez votre nom d'utilisateur : ")
@@ -25,9 +26,9 @@ class ImprimanteConnexion:
         options.add_argument("--ignore-certificate-errors")
         options.set_capability("pageLoadStrategy", "eager")
 
-        driver = None
         try:
-            driver = webdriver.Chrome(options=options)
+            self.driver = webdriver.Chrome(options=options)
+            driver = self.driver
             driver.set_page_load_timeout(20)
             wait = WebDriverWait(driver, 15)
 
@@ -71,9 +72,11 @@ class ImprimanteConnexion:
             print(f"Erreur lors de la connexion ou de la récupération : {e}")
             return None
 
-        finally:
-            if driver is not None:
-                try:
-                    driver.quit()
-                except Exception:
-                    pass
+    def fermer(self):
+        """Ferme le navigateur. À appeler après l'analyse de la page."""
+        if self.driver is not None:
+            try:
+                self.driver.quit()
+            except Exception:
+                pass
+            self.driver = None
