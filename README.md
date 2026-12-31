@@ -35,8 +35,5 @@ Avect le temps que j'avais j'ai pu faire 2 version du projet une version consol 
 
 > **Dans une future mise à jour**
 > 1. Rajouter les infos réseau qu'il me manque
-<<<<<<< HEAD
-> 2. Mettre en place une interface graphique 
-=======
 > 2. ~~Mettre en place une interface graphique  ~~
->>>>>>> 2000e48 (rendu de projet)
+
