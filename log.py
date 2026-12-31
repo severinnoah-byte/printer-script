@@ -8,14 +8,16 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 
 class ImprimanteConnexion:
-    def __init__(self, ip_address):
+    def __init__(self, ip_address, username=None, password=None):
         self.ip_address = ip_address
         self.url_base = f"http://{ip_address}"
         self.driver = None
 
-        print("\n--- Authentification TopAccess ---")
-        self.username = input("Entrez votre nom d'utilisateur : ")
-        self.password = getpass.getpass("Entrez votre mot de passe : ")
+        # En console, on demande ce qui n'a pas été fourni
+        if username is None or password is None:
+            print("\n--- Authentification TopAccess ---")
+        self.username = username if username is not None else input("Entrez votre nom d'utilisateur : ")
+        self.password = password if password is not None else getpass.getpass("Entrez votre mot de passe : ")
 
     def se_connecter_et_recuperer_html(self, chemin_page="/administration/setup/General"):
         print(f"\nConnexion à l'imprimante {self.ip_address} via Selenium...")

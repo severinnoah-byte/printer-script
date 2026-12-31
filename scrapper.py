@@ -56,31 +56,46 @@ class ImprimanteScraper:
         return None
 
     def recuperer_cases(self, *noms):
+        """Renvoie {name: True (cochée), False (décochée) ou None (introuvable)}."""
         resultats = {}
         for nom in noms:
             cases = self.driver.find_elements(By.NAME, nom) if self.driver else []
             resultats[nom] = cases[0].is_selected() if cases else None
         return resultats
 
+    def lister_protocoles(self):
+        """Renvoie le name de tous les protocoles de la page (sans _WIRELESS)."""
+        selecteur = "input[type='checkbox'][for='protocol'], input[type='checkbox'][for='protocol_wireless']"
+        noms = [c.get_attribute("name") for c in self.driver.find_elements(By.CSS_SELECTOR, selecteur)]
+        # dict.fromkeys supprime les doublons en gardant l'ordre de la page
+        return list(dict.fromkeys(n.removesuffix("_WIRELESS") for n in noms if n))
+
     def recuperer_libelle(self, name):
-        xpath = f"//input[@name='{name}']/ancestor::tr[1]/td[last()]"
+        """Renvoie le texte du dernier <td> de la ligne (ex. "ARP")."""
+        xpath = f"//input[@name='{name}' or @name='{name}_WIRELESS']/ancestor::tr[1]/td[last()]"
         cellules = self.driver.find_elements(By.XPATH, xpath)
         if not cellules:
-            return name  # introuvable : on garde le name
+            return name
         return self._nettoyer(cellules[0].get_attribute("textContent"))
+
+    def recuperer_protocoles(self):
+        """Renvoie une liste de tuples (libellé, filaire, wifi)."""
+        etats = {True: "activé", False: "désactivé", None: "introuvable"}
+        lignes = []
+        for name in self.lister_protocoles():
+            filaire, wifi = self.recuperer_cases(name, f"{name}_WIRELESS").values()
+            lignes.append((self.recuperer_libelle(name), etats[filaire], etats[wifi]))
+        return lignes
 
     def analyser_donnees(self):
         print("\n--- Analyse des données de la page ---")
         nom = self.recuperer_nom()
         if nom:
-            print(f"Nom de l'imprimante : {nom}")
+            print(f"✅ Nom de l'imprimante : {nom}")
         else:
-            print("Nom de l'imprimante introuvable dans le HTML.")
+            print("❌ Nom de l'imprimante introuvable dans le HTML.")
 
-        etats = {True: "activé", False: "désactivé", None: "introuvable"}
-        for name in ("BONJOR_ID", "BONJOR_ID_IPV6", "LLMR_ID", "ARP_ID", "SNMP_IPV4_ID", "SNMP_IPV6_ID", "SMB_ID", "AIRPRINT_ID", "AIRPRINT_ID_IPV6", "NEIGHBORDISCOVERY_LL_ID", "SLP_ID", "WEB_SERVICE_IPV4_ID", "WEB_SERVICE_IPV6_ID"):
-            libelle = self.recuperer_libelle(name)
-            filaire, sans_fil = self.recuperer_cases(name, f"{name}_WIRELESS").values()
-            print(f"{libelle} : Filaire : {etats[filaire]} | Sans Fil : {etats[sans_fil]}")
+        for libelle, filaire, wifi in self.recuperer_protocoles():
+            print(f"{libelle} : {filaire} | Wi-Fi : {wifi}")
 
         return nom
